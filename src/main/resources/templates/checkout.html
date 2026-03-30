@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/checkout-style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>💳 Thanh Toán Đơn Hàng</h1>
+
+    <div class="checkout-wrapper">
+        <!-- Order Review -->
+        <div class="checkout-section">
+            <h2>📋 Kiểm Tra Đơn Hàng</h2>
+            <div class="order-review">
+                <table class="review-table">
+                    <thead>
+                        <tr>
+                            <th>Tên Sản Phẩm</th>
+                            <th>Số Lượng</th>
+                            <th>Giá</th>
+                            <th>Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cartItems}">
+                            <td th:text="${item.productName}"></td>
+                            <td th:text="${item.quantity}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.totalPrice, 1, 2)}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="order-total">
+                    <h3>💰 Tính Toán Đơn Hàng</h3>
+                    <div class="total-line">
+                        <span>Tạm tính:</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(totalPrice, 1, 2)}"></span>
+                    </div>
+                    <div class="total-line">
+                        <span>Phí vận chuyển:</span>
+                        <span>MIỄN PHÍ</span>
+                    </div>
+                    <div class="total-line final">
+                        <span>Tổng cộng:</span>
+                        <span th:text="'$' + ${#numbers.formatDecimal(totalPrice, 1, 2)}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Form -->
+        <div class="checkout-section">
+            <h2>📦 Thông Tin Giao Hàng</h2>
+            <form th:action="@{/cart/process}" method="post" class="checkout-form">
+                <div class="form-group full-width">
+                    <label for="fullName">Họ và Tên *</label>
+                    <input type="text" id="fullName" name="fullName" 
+                           placeholder="Nhập họ và tên của bạn" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="email">Địa Chỉ Email *</label>
+                    <input type="email" id="email" name="email" 
+                           placeholder="Nhập địa chỉ email" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="phone">Số Điện Thoại *</label>
+                    <input type="tel" id="phone" name="phone" 
+                           placeholder="Nhập số điện thoại" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="address">Địa Chỉ Giao Hàng *</label>
+                    <textarea id="address" name="address" rows="3"
+                              placeholder="Nhập địa chỉ giao hàng chi tiết" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="city">Thành Phố *</label>
+                    <input type="text" id="city" name="city" 
+                           placeholder="Thành phố" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">Tỉnh/Bang *</label>
+                    <input type="text" id="state" name="state" 
+                           placeholder="Tỉnh/Bang" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="zipCode">Mã Bưu Điện *</label>
+                    <input type="text" id="zipCode" name="zipCode" 
+                           placeholder="Mã bưu điện" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="notes">Ghi Chú Đơn Hàng (Tùy Chọn)</label>
+                    <textarea id="notes" name="notes" rows="2"
+                              placeholder="Những yêu cầu đặc biệt hoặc ghi chú..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/cart" class="btn btn-secondary">← Quay Lại Giỏ Hàng</a>
+                    <button type="submit" class="btn btn-success">✅ Đặt Hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

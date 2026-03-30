@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác Nhận Đơn Hàng</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/success-style.css}">
+    <style>
+        .shipping-info {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-block {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .info-block h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .info-item {
+            margin: 8px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .info-item .label {
+            font-weight: 600;
+            color: #333;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .info-item .value {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="success-container">
+        <div class="success-icon">✅</div>
+        <h1>Đặt Hàng Thành Công!</h1>
+        <p class="success-message">Cảm ơn bạn đã mua sắm. Đơn hàng của bạn đã được xác nhận.</p>
+
+        <div class="order-confirmation">
+            <!-- Order Summary -->
+            <div class="confirmation-section">
+                <h2>📋 Thông Tin Đơn Hàng</h2>
+                
+                <div class="detail-row">
+                    <span class="label">🔖 Mã Đơn Hàng:</span>
+                    <span class="value" th:text="${order.id}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">👤 Khách Hàng:</span>
+                    <span class="value" th:text="${order.fullName}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">📅 Ngày Đặt:</span>
+                    <span class="value" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">📊 Trạng Thái:</span>
+                    <span class="value" style="color: #28a745; font-weight: 600;" th:text="${order.orderStatus}"></span>
+                </div>
+
+                <div class="detail-row highlight">
+                    <span class="label">💰 Tổng Tiền:</span>
+                    <span class="value" th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}"></span>
+                </div>
+            </div>
+
+            <!-- Shipping Information -->
+            <div class="confirmation-section">
+                <h2>🚚 Thông Tin Giao Hàng</h2>
+                <div class="shipping-info">
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <h3>Người Nhận</h3>
+                            <div class="info-item">
+                                <span class="label">Tên:</span>
+                                <span class="value" th:text="${order.fullName}"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Email:</span>
+                                <span class="value" th:text="${order.email}"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Điện thoại:</span>
+                                <span class="value" th:text="${order.phoneNumber}"></span>
+                            </div>
+                        </div>
+
+                        <div class="info-block">
+                            <h3>Địa Chỉ Giao Hàng</h3>
+                            <div class="info-item">
+                                <span class="label">Địa chỉ:</span>
+                                <span class="value" th:text="${order.address}"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Thành phố:</span>
+                                <span class="value" th:text="${order.city}"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Tỉnh/Bang:</span>
+                                <span class="value" th:text="${order.state}"></span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Mã bưu điện:</span>
+                                <span class="value" th:text="${order.zipCode}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${order.notes}" class="info-block" style="margin-top: 15px;">
+                        <h3>Ghi Chú</h3>
+                        <div class="info-item" th:text="${order.notes}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="confirmation-section">
+                <h2>📦 Các Sản Phẩm Đã Đặt</h2>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Tên Sản Phẩm</th>
+                            <th>Số Lượng</th>
+                            <th>Giá</th>
+                            <th>Thành Tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${order.orderItems}">
+                            <td th:text="${item.name}"></td>
+                            <td th:text="${item.quantity}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.price * item.quantity, 1, 2)}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="text-align: right; margin-top: 15px; padding-top: 15px; border-top: 2px solid #eee;">
+                    <h3>
+                        Tổng Cộng: <span th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}" style="color: #667eea;"></span>
+                    </h3>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="confirmation-section">
+                <h2>📌 Các Bước Tiếp Theo</h2>
+                <div class="next-steps">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <p>📧 Email xác nhận sẽ được gửi đến hộp thư của bạn ngay lập tức</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <p>⚙️ Đơn hàng của bạn sẽ được xử lý và gửi trong 2-3 ngày làm việc</p>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <p>📬 Bạn sẽ nhận được mã theo dõi khi đơn hàng được gửi đi</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="/" class="btn btn-primary">🛍️ Tiếp Tục Mua Sắm</a>
+                <a href="/cart" class="btn btn-secondary">🛒 Xem Giỏ Hàng</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
